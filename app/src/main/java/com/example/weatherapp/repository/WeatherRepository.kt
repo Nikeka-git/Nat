@@ -10,14 +10,15 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 class WeatherRepository(
-    private val api: WeatherApi,
+    private val weatherApi: WeatherApi,  // ← Только для погоды
+    private val geocodingApi: WeatherApi, // ← Только для поиска
     private val context: Context
 ) {
 
     suspend fun searchCity(query: String): List<Location> {
         if (query.length < 3) return emptyList()
         return try {
-            api.searchCity(query).results
+            geocodingApi.searchCity(query).results  // ← geocodingApi!
         } catch (e: Exception) {
             emptyList()
         }
@@ -26,9 +27,8 @@ class WeatherRepository(
     suspend fun getWeather(city: String, units: String = "celsius"): Result<WeatherResponse?> {
         return withContext(Dispatchers.IO) {
             try {
-                val location = api.searchCity(city).results.firstOrNull()
-                    ?: return@withContext Result.failure(Exception("Город не найден"))
-
+                val location = geocodingApi.searchCity(city).results.firstOrNull()
+                    ?: return@withContext Result.failure(Exception("City not found"))
 
                 val cacheFile = File(context.cacheDir, "weather_cache.json")
                 if (cacheFile.exists()) {
@@ -37,15 +37,15 @@ class WeatherRepository(
                     return@withContext Result.success(cachedWeather)
                 }
 
-
-                val response = api.getWeather(location.latitude, location.longitude, unit = units)
-
+                val response = weatherApi.getWeather(
+                    latitude = location.latitude,
+                    longitude = location.longitude,
+                    temperature_unit = units
+                )
 
                 cacheFile.writeText(Gson().toJson(response))
-
                 Result.success(response)
             } catch (e: Exception) {
-
                 val cacheFile = File(context.cacheDir, "weather_cache.json")
                 if (cacheFile.exists()) {
                     val cachedJson = cacheFile.readText()

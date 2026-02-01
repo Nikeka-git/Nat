@@ -9,7 +9,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import com.example.weatherapp.network.RetrofitClient
+import com.example.weatherapp.network.*
 import com.example.weatherapp.repository.WeatherRepository
 import com.example.weatherapp.ui.WeatherScreen
 import com.example.weatherapp.ui.theme.WeatherAppTheme
@@ -22,7 +22,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val repository = WeatherRepository(RetrofitClient.weatherApi, this)
+        val repository = WeatherRepository(
+            RetrofitClient.weatherApi,
+            RetrofitClient.geocodingApi,
+            this@MainActivity
+        )
         viewModel = ViewModelProvider(this, WeatherViewModelFactory(repository))
             .get(WeatherViewModel::class.java)
 
