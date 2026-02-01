@@ -10,15 +10,15 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 class WeatherRepository(
-    private val weatherApi: WeatherApi,  // ← Только для погоды
-    private val geocodingApi: WeatherApi, // ← Только для поиска
+    private val weatherApi: WeatherApi,  // weather
+    private val geocodingApi: WeatherApi, // search
     private val context: Context
 ) {
 
     suspend fun searchCity(query: String): List<Location> {
         if (query.length < 3) return emptyList()
         return try {
-            geocodingApi.searchCity(query).results  // ← geocodingApi!
+            geocodingApi.searchCity(query).results
         } catch (e: Exception) {
             emptyList()
         }
