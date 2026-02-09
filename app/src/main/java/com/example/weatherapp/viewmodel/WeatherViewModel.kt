@@ -1,5 +1,6 @@
 package com.example.weatherapp.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatherapp.data.Location
@@ -54,31 +55,45 @@ class WeatherViewModel(private val repository: WeatherRepository) : ViewModel() 
     }
 
     fun loadWeather(city: String) {
+        Log.d("WeatherVM", "Loading weather for: $city, units: ${_uiState.value.units}")
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(
-                isLoading = true,
-                error = null,
-                isOffline = false,
-                currentCity = city
-            )
+            try {
+                _uiState.value = _uiState.value.copy(
+                    isLoading = true,
+                    error = null,
+                    isOffline = false,
+                    currentCity = city
+                )
 
-            val result = repository.getWeather(city, _uiState.value.units)
-            result.fold(
-                { weather ->
-                    _uiState.value = _uiState.value.copy(
-                        weather = weather,
-                        isLoading = false
-                    )
-                },
-                { error ->
-                    _uiState.value = _uiState.value.copy(
-                        error = error.message ?: "Ошибка загрузки",
-                        isLoading = false
-                    )
-                }
-            )
+                val result = repository.getWeather(city, _uiState.value.units)
+                Log.d("WeatherVM", "Weather result: ${result.isSuccess}, city: $city")
+
+                result.fold(
+                    { weather ->
+                        Log.d("WeatherVM", "Weather loaded successfully: ${weather?.current?.temperature_2m}")
+                        _uiState.value = _uiState.value.copy(
+                            weather = weather,
+                            isLoading = false
+                        )
+                    },
+                    { error ->
+                        Log.e("WeatherVM", "Weather load failed: ${error.message}", error)
+                        _uiState.value = _uiState.value.copy(
+                            error = error.message ?: "Loading error",
+                            isLoading = false
+                        )
+                    }
+                )
+            } catch (e: Exception) {
+                Log.e("WeatherVM", "Unexpected error in loadWeather", e)
+                _uiState.value = _uiState.value.copy(
+                    error = "Critical error: ${e.message}",
+                    isLoading = false
+                )
+            }
         }
     }
+
 
     fun toggleUnits() {
         val newUnits = if (_uiState.value.units == "celsius") "fahrenheit" else "celsius"

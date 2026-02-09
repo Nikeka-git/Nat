@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "679890526475",
+    "firebase_url": "https://weatherapp-3500c-default-rtdb.firebaseio.com",
+    "project_id": "weatherapp-3500c",
+    "storage_bucket": "weatherapp-3500c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:679890526475:android:24c65d6fc0ca4d69bf020e",
+        "android_client_info": {
+          "package_name": "com.example.weatherapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDJJv60oUsOnkNONrM2VapwOawcBl_Xp1U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
